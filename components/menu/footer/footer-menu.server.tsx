@@ -1,0 +1,125 @@
+import Link from "next/link";
+import { Github, Twitter, Linkedin, Facebook } from "lucide-react";
+import { getAppConfig } from "@/config/app-config";
+import { getMenuGroups } from "@/lib/menu/group-menus";
+import { buttonVariants } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/menu/shared/theme-toggle.client";
+import { FooterLayersNav } from "@/components/menu/footer/footer-layers-nav.client";
+import { AppWidthToggle } from "@/components/menu/footer/app-width-toggle.client";
+import { footerLabels, layerLabels, widthLabels } from "@/components/menu/footer/footer-menu.i18n";
+import { FooterSocialDropdown, type SocialKey } from "@/components/menu/footer/footer-social-dropdown.client";
+import { LanguageSwitcher } from "@/components/language-switcher.client";
+import { LegalFooterNav } from "@/app/[lang]/_components/legal/legal-footer-nav.server";
+
+// Always-present FOOTER menu (step 160), mirroring FES site-footer in look & behaviour
+// (re-programmed, not copied). Three sections:
+//   1. footer-page navigation — links to every group that enabled the `footer` slot;
+//   2. home-section navigation — scroll links, HOME PAGE ONLY (client island);
+//   3. company — brand + copyright + social icons + theme toggle + language switcher.
+// The footer is always rendered (site furniture + the always-useful theme/language).
+// UI standard: lucide icons, shadcn controls, theme tokens (light + dark).
+// Footer-owned strings live co-located in ./footer-menu.i18n (delete the folder, they go
+// with it); the two headings are translated across the full 82-language catalogue.
+
+// Each link carries BOTH the icon component (for the desktop inline render, done
+// here on the server) and a serializable string `icon` key (for the mobile
+// FooterSocialDropdown client component — a function/component cannot cross the
+// server→client boundary as a prop).
+function socialLinks(social: { twitter?: string; github?: string; linkedin?: string; facebook?: string } | undefined) {
+  type SocialLink = { href: string; label: string; Icon: typeof Github; icon: SocialKey };
+  if (!social) return [] as SocialLink[];
+  const out: SocialLink[] = [];
+  if (social.github) out.push({ href: social.github, label: "GitHub", Icon: Github, icon: "github" });
+  if (social.twitter) out.push({ href: social.twitter.startsWith("http") ? social.twitter : `https://twitter.com/${social.twitter.replace("@", "")}`, label: "X (Twitter)", Icon: Twitter, icon: "twitter" });
+  if (social.linkedin) out.push({ href: social.linkedin.startsWith("http") ? social.linkedin : `https://linkedin.com/company/${social.linkedin}`, label: "LinkedIn", Icon: Linkedin, icon: "linkedin" });
+  if (social.facebook) out.push({ href: social.facebook.startsWith("http") ? social.facebook : `https://facebook.com/${social.facebook}`, label: "Facebook", Icon: Facebook, icon: "facebook" });
+  return out;
+}
+
+export function FooterMenu({ lang }: { lang: string }) {
+  const cfg = getAppConfig();
+  const groups = getMenuGroups("footer", lang);
+  const ui = footerLabels(lang);
+  const socials = socialLinks(cfg.seo?.social);
+  const address = cfg.geo?.address;
+
+  return (
+    <footer className="border-t border-border bg-background text-foreground mt-auto">
+      {/* data-app-column: the footer content follows the same width as the page content;
+          the footer width toggle (below) widens BOTH at once via --app-w (globals.css). */}
+      <div data-app-column className="px-6 py-10 flex flex-col gap-6">
+        {/* Section 1 — footer-page navigation (groups that enabled the footer slot),
+            under a "Footer pages" heading. */}
+        {groups.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <p className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-widest">{ui.footerPages}</p>
+            <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground font-medium">
+              {groups.map((g) => (
+                <Link key={g.slug} href={`/${lang}/${g.slug}`} className="hover:text-primary transition-colors">
+                  {g.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
+
+        {/* Section 2 (now ABOVE the legal block — owner reorder) — the app's MAIN AREAS
+            navigator ("service pages"): Home + role-gated Admin/Design/Projects cockpit
+            layers. Rendered on EVERY page (not home-only like the old scroll nav); a
+            responsive 3/2/1-column grid; unauthorized clicks get a red toast, authorized
+            ones redirect to the layer. */}
+        <FooterLayersNav lang={lang} labels={layerLabels(lang)} />
+
+        {/* Legal section (step 305) — the required compliance pages, on every public page via the layout.
+            Sits BELOW the areas navigator per the owner's ordering. */}
+        <LegalFooterNav lang={lang} />
+
+        {/* Section 3 — company: copyright + address, social, theme toggle, language.
+            One row on every width (© + name on the left, controls on the right).
+            MOBILE (< sm): no "rights" text; controls order = theme · language ·
+            social-hamburger (rightmost, opens upward). DESKTOP (≥ sm): the classic
+            inline socials + theme + language, with the "rights" line intact. */}
+        <div className="flex flex-row items-center justify-between gap-3 text-sm border-t border-border pt-6">
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="truncate">
+              © {new Date().getFullYear()} {cfg.short_name}.<span className="hidden sm:inline"> {ui.rights}</span>
+            </span>
+            {address && <span className="text-xs text-muted-foreground truncate">{address}</span>}
+          </div>
+
+          {/* Desktop cluster — inline socials + theme + language */}
+          <div className="hidden sm:flex items-center gap-3 shrink-0">
+            {socials.map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                title={label}
+                className="w-8 h-8 inline-flex items-center justify-center rounded-md border border-border text-foreground/70 hover:text-foreground hover:bg-accent transition-colors"
+              >
+                <Icon className="size-4" />
+              </a>
+            ))}
+            {/* Content-width toggle (wide ↔ normal) — ported from the Projects zone footer;
+                governs the [data-app-column] width. Hidden on mobile (own full-width mode). */}
+            <AppWidthToggle labels={widthLabels(lang)} />
+            <ThemeToggle labels={{ system: ui.system, light: ui.light, dark: ui.dark }} />
+            <LanguageSwitcher />
+          </div>
+
+          {/* Mobile cluster — theme · language · social-hamburger (rightmost) */}
+          <div className="flex sm:hidden items-center gap-2 shrink-0">
+            <ThemeToggle labels={{ system: ui.system, light: ui.light, dark: ui.dark }} />
+            <LanguageSwitcher />
+            <FooterSocialDropdown
+              socials={socials.map(({ href, label, icon }) => ({ href, label, icon }))}
+              label={ui.social}
+            />
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
