@@ -549,3 +549,30 @@ done; echo $S
 
 </pipeline>
 ```
+
+## Instruction set
+
+<!-- fractera:instruction-set begin -->
+**Managed by the control panel — do not edit this block by hand.**
+
+It is the authority on WHICH project documents you read at session entry. Where it disagrees with the
+reading list in stage 6.0, **this block wins**.
+
+**Read at session entry:** `USE-CASES.md`, `PLATFORM-TOOLS.md`, `ARCHITECTURE.md`, `GLOSSARY.md`, `LESSONS.md`, `ANTI-PATTERNS.md`, `DESIGN.md`, `PARALLEL-ROUTING.md`, `CODING-STANDARDS.md`, `TROUBLESHOOTING.md`, `TESTING.md`
+
+**Switched OFF — do not read, do not demand, do not report as missing:** `CONTEXT-STATE.md`
+
+A switched-off document is a deliberate choice of the owner, usually to keep a small task cheap. It is
+not a missing document: never offer to recreate it and never work around its absence.
+
+**Context handoff — OFF.** Do not read `CONTEXT-STATE.md`, do not write it, and never demand
+that a step be closed on account of it.
+
+**Testing — ON.** Every step AND every sub-step ends with **two independent proofs from two
+different planes**, written out in the four-field shape defined in `TESTING.md` (what was run, the
+verbatim output, what it proves, and what that output would look like WITHOUT the change). Compilation is
+never one of the two: a build log looks identical whether or not the feature works. One of the proofs
+carries a negative control — a case whose answer is required to differ. **No two proofs ⇒ the step is not
+closed, and the word "done" is not available.** A proof you cannot obtain is named out loud, before
+reporting readiness — never replaced by a cheaper one.
+<!-- fractera:instruction-set end -->

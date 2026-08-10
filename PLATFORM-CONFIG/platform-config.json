@@ -1,0 +1,19 @@
+{
+  "features": {
+    "contextHandoff": false
+  },
+  "instructions": {
+    "doc-use-cases": true,
+    "doc-platform-tools": true,
+    "doc-architecture": true,
+    "doc-glossary": true,
+    "doc-lessons": true,
+    "doc-antipatterns": true,
+    "doc-design": true,
+    "doc-parallel-routing": true,
+    "doc-coding-standards": true,
+    "doc-troubleshooting": true,
+    "doc-context-state": false,
+    "doc-testing": true
+  }
+}
